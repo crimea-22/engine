@@ -35,22 +35,29 @@ header{padding:calc(10px + env(safe-area-inset-top)) max(14px,env(safe-area-inse
  #nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
  .log{height:55vh}.scroll{max-height:55vh}.hl button{padding:18px;font-size:16px}
 }
+body[data-acct=real] header{box-shadow:inset 0 -3px 0 var(--r)}body[data-acct=demo] header{box-shadow:inset 0 -3px 0 var(--g)}body[data-acct=sim] header{box-shadow:inset 0 -3px 0 var(--a)}
+.seg [data-v=demo].on{background:var(--g);border-color:var(--g)}.seg [data-v=real].on{background:var(--r);border-color:var(--r);color:#fff}
+.ac{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px;border:1px solid var(--b);border-radius:12px;margin-bottom:8px;cursor:pointer;min-height:48px}.ac.on{border-color:var(--a);background:#7c8cff14}.ac.real.on{border-color:var(--r);background:#ff5d7314}.ac.demo.on{border-color:var(--g);background:#22e3a014}
+.bd{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px}.bd.demo{background:#22e3a022;color:var(--g)}.bd.real{background:#ff5d7022;color:var(--r)}.ac i{color:var(--m);font-style:normal;font-size:11px}.ac em{color:var(--a);font-style:normal;font-size:11px;font-weight:700}.ac u{color:var(--m);font-size:11px}.muted{color:var(--m);font-size:11px}
+.mk{width:100%;text-align:left;padding:10px;font-size:13px}#mkPanel{margin-top:8px}#mkList{max-height:50vh;overflow:auto;margin-top:8px}#mkList details{border-bottom:1px solid var(--b)}#mkList summary{padding:8px 2px;font-weight:700;cursor:pointer}
+.sg{color:var(--m);font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin:6px 0 2px}.mi{display:flex;gap:8px;align-items:center;padding:8px 4px;border-radius:8px;cursor:pointer;min-height:40px}.mi:hover,.mi.on{background:#7c8cff1f}.mi b{width:24px;color:var(--y);text-align:center}.mi span{flex:1}.mi i{color:var(--m);font-style:normal;font-size:11px}
+@media(max-width:999px){.h2{flex-wrap:wrap}.h2 .seg{flex:1}.h2 .seg button{flex:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body data-pane="trade">
-<header><div class="h1"><b>HL<span>ENGINE</span></b><span id="st" class="chip">offline</span><span id="bal" class="chip mono">—</span><span id="px" class="chip mono">—</span><span class="sp"></span><button id="inst" class="chip" hidden>⤓ Install</button></div><div class="h2">
-<div class="seg" id="modeSeg" title="Paper = simulated trades on live ticks"><button data-v="paper" class="on">Paper</button><button data-v="live">Live</button></div>
+<header><div class="h1"><b>HL<span>ENGINE</span></b><span id="st" class="chip">offline</span><button id="bal" type="button" class="chip mono" title="Open accounts">—</button><span id="px" class="chip mono">—</span><span class="sp"></span><button id="inst" class="chip" hidden>⤓ Install</button></div><div class="h2">
+<div class="seg" id="modeSeg" title="Sim = paper trades · Demo = Deriv virtual account · Real = real money"><button data-v="sim" class="on">Sim</button><button data-v="demo">Demo</button><button data-v="real">Real</button></div>
 <div class="seg" id="autoSeg"><button data-v="auto" class="on">Auto</button><button data-v="manual">Manual</button></div>
 <button id="run" class="btn go">Start</button><button id="estop" class="btn bad">EMERGENCY STOP</button></div></header>
 <main>
 <section>
-<div class="card" data-pane="account"><h3>Connection</h3>
-<div class="row"><label>API token (PAT)</label><input id="pat" type="password" autocomplete="off"></div>
+<div class="card" data-pane="account"><h3>Deriv accounts</h3><div id="accs"></div>
+<div id="loginRows"><div class="row"><label>API token (PAT)</label><input id="pat" type="password" autocomplete="off"></div>
 <div class="row"><label>App ID</label><input id="app" inputmode="numeric"></div>
-<div class="row"><button id="login">Load accounts</button><select id="acc" style="flex:1"></select></div>
-<div class="row"><button id="open">Open authenticated session</button></div>
-<div class="i" style="color:var(--m);font-size:11px">Token stays in memory only — never saved, never logged. Market data works without login (public feed); Paper mode needs no token.</div></div>
-<div class="card" data-pane="trade"><h3>Market</h3><div class="row"><input id="sym" list="syms" style="flex:1"><button id="symGo">Set</button></div>
-<datalist id="syms"></datalist></div>
+<div class="row"><label>Remember token on this device</label><input id="rem" type="checkbox"></div></div>
+<div class="row"><button id="login" class="btn go">Connect</button><button id="logout" hidden>Disconnect</button></div>
+<div class="muted">Connect opens your Demo account first. Tap any account to switch — Real asks for confirmation. The token is kept in memory unless you tick Remember (then it is stored in this browser only).</div></div>
+<div class="card" data-pane="trade"><h3>Market</h3><button id="mkBtn" type="button" class="mk">…</button>
+<div id="mkPanel" hidden><input id="mkSearch" placeholder="Search: bear, bull, vol 100, crash, EURUSD…" autocomplete="off" style="width:100%"><div id="mkList"></div></div></div>
 <div class="card" data-pane="trade"><h3>Manual trade</h3><div class="hl"><button id="mH" class="up btn">▲ Higher</button><button id="mL" class="dn btn">▼ Lower</button></div>
 <div style="color:var(--m);font-size:11px;margin-top:6px">Manual orders still obey every risk rule in the active profile.</div><div class="row"><button id="ack" hidden>Acknowledge unconfirmed order</button><button id="resume" hidden>Resume after emergency stop</button></div></div>
 </section>
@@ -143,19 +150,19 @@ const merge=c=>{const d=baseCfg();for(const k in d)if(k!=='ind'&&c[k]!==undefine
 for(const n in P.list)P.list[n]=merge(P.list[n]);if(!P.list[P.active])P.active=Object.keys(P.list)[0];
 let cfg=P.list[P.active];const saveP=()=>LS('hle.prof',P);
 // ---- state
-let mode='paper',auto=true,running=false,halted=false,busy=false,unconf=false,auth=false,PAT='',APP='',ACC='',accts=[],cur='USD',liveBal=null;
+let mode='paper',auto=true,running=false,halted=false,busy=false,unconf=false,auth=false,PAT='',APP='',ACC='',accts=[],cur='USD',liveBal=null,switching=false;
 let sym=LS('hle.sym')||'R_100',ticks=[],dec=2,lastTickAt=0,lastTradeAt=0,lastBarKey=0,paperBal=0,hist=(LS('hle.hist')||[]),lastDec=null,lastWhy='',lastWhyAt=0,subIds={};
 paperBal=cfg.paperBal+hist.filter(t=>t.mode==='paper').reduce((a,t)=>a+t.profit,0);
 const logs=[];function log(m,c='i'){const d=new Date().toLocaleTimeString();logs.push(`<div class="${c}">${d}  ${String(m).replace(/</g,'&lt;')}</div>`);if(logs.length>300)logs.shift();$('t-log').innerHTML=logs.join('');$('t-log').scrollTop=1e9}
 // ---- websocket (single socket, de-duplicated subscriptions, backoff reconnect, fresh OTP per reconnect)
-const WS={s:null,open:false,tries:0,rid:1,pend:new Map(),subs:new Map(),want:false,timer:null,urlFn:async()=>PUB,
+const WS={gen:0,s:null,open:false,tries:0,rid:1,pend:new Map(),subs:new Map(),want:false,timer:null,urlFn:async()=>PUB,
  start(fn){this.urlFn=fn;this.want=true;this.tries=0;this._open()},
- async _open(){clearTimeout(this.timer);if(this.s){this.s.onclose=null;try{this.s.close()}catch(e){}}this.open=false;setSt('connecting');let url;
-  try{url=await this.urlFn()}catch(e){log('connect failed: '+e.message,'e');return this._retry()}
-  const s=new WebSocket(url);this.s=s;
-  s.onopen=()=>{this.open=true;this.tries=0;setSt(auth?'live feed (auth)':'public feed');this.subs.forEach(o=>this.send({...o}));onOpen()};
-  s.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}onMsg(m)};
-  s.onerror=()=>{};s.onclose=()=>{const had=[...this.pend.values()].some(p=>p.buy);this.open=false;this.pend.forEach(p=>{if(!p.buy)p.cb({error:{message:'socket closed',code:'Closed'}})});this.pend=new Map([...this.pend].filter(([k,p])=>p.buy));
+ async _open(){clearTimeout(this.timer);const my=++this.gen;if(this.s){const o=this.s;this.s=null;o.onclose=null;o.onmessage=null;try{o.close()}catch(e){}}this.open=false;setSt(switching?'switching…':'connecting');let url;
+  try{url=await this.urlFn()}catch(e){if(my!==this.gen)return;log('connect failed: '+e.message,'e');if(e.status===401||e.status===403){this.want=false;authFail();return}return this._retry()}
+  if(my!==this.gen)return;const s=new WebSocket(url);this.s=s;
+  s.onopen=()=>{if(this.s!==s)return;this.open=true;this.tries=0;setSt(auth?'live feed (auth)':'public feed');this.subs.forEach(o=>this.send({...o}));onOpen()};
+  s.onmessage=e=>{if(this.s!==s)return;let m;try{m=JSON.parse(e.data)}catch(x){return}onMsg(m)};
+  s.onerror=()=>{};s.onclose=()=>{if(this.s!==s)return;const had=[...this.pend.values()].some(p=>p.buy);this.open=false;this.pend.forEach(p=>{if(!p.buy)p.cb({error:{message:'socket closed',code:'Closed'}})});this.pend=new Map([...this.pend].filter(([k,p])=>p.buy));
    setSt('reconnecting');if(had){unconf=true;busy=false;log('Socket dropped while a BUY was unconfirmed — auto-trading locked. Check your Deriv statement, then acknowledge.','e');ui()}if(this.want)this._retry()}},
  _retry(){const d=Math.min(15000,500*2**this.tries++);this.timer=setTimeout(()=>this._open(),d)},
  send(o,cb,ms,buy){if(!this.open)return 0;o.req_id=this.rid++;if(cb){const p={cb,buy};this.pend.set(o.req_id,p);if(ms)setTimeout(()=>{if(this.pend.has(o.req_id)){if(buy){unconf=true;busy=false;log('BUY response timed out — locked until it arrives or you acknowledge.','e');ui()}else{this.pend.delete(o.req_id);cb({error:{message:'timeout',code:'Timeout'}})}}},ms)}this.s.send(JSON.stringify(o));return o.req_id},
@@ -164,13 +171,14 @@ function setSt(t){const e=$('st');e.textContent=t;e.className='chip '+(/feed/.te
 // ---- market data
 function startMarket(){if(subIds.tick){WS.send({forget:subIds.tick});subIds={}}ticks=[];lastBarKey=0;WS.sub('tick',{ticks:sym,subscribe:1});histReq()}
 function histReq(){WS.send({ticks_history:sym,end:'latest',count:Math.max(500,cfg.depth|0),style:'ticks',adjust_start_time:1},r=>{if(r.error)return log('history: '+r.error.message,'e');const h=r.history;ticks=h.times.map((t,i)=>({t:+t,q:+h.prices[i]}));h.prices.forEach(p=>{const d=(String(p).split('.')[1]||'').length;if(d>dec)dec=d});log(`history loaded: ${ticks.length} ticks`,'k')},8000)}
-function onOpen(){subIds={};histReq();Object.keys(open).forEach(id=>WS.send({proposal_open_contract:1,contract_id:+id,subscribe:1}))}
+function onOpen(){subIds={};switching=false;histReq();WS.send({active_symbols:'brief',product_type:'basic'},r=>{if(r.error)return log('market list: '+r.error.message,'e');ingest(r.active_symbols)},10000);
+ Object.keys(open).forEach(id=>{const t=hist.find(x=>x.id===id);if(!t||!t.acct||t.acct===ACC)WS.send({proposal_open_contract:1,contract_id:+id,subscribe:1})});ui()}
 const open={};
 function onMsg(m){
  if(m.req_id&&WS.pend.has(m.req_id)){const p=WS.pend.get(m.req_id);WS.pend.delete(m.req_id);if(p.buy&&unconf){unconf=false;log('late BUY response received — lock cleared','k')}p.cb(m);if(!m.tick&&!m.proposal_open_contract)return}
  if(m.error){log('API: '+m.error.message,'e');return}
  if(m.tick){if(m.tick.symbol!==sym){if(m.subscription&&WS.open)WS.send({forget:m.subscription.id});return}if(m.subscription)subIds.tick=m.subscription.id;onTick(m.tick)}
- else if(m.balance){liveBal=+m.balance.balance;cur=m.balance.currency||cur;ui()}
+ else if(m.balance){liveBal=+m.balance.balance;cur=m.balance.currency||cur;const a=accts.find(x=>aid(x)===ACC);if(a){a.balance=liveBal;a.currency=cur}ui()}
  else if(m.proposal_open_contract)onPOC(m.proposal_open_contract,m.subscription)}
 function onTick(t){const q=+t.quote,e=+t.epoch;if(!isFinite(q))return;if(ticks.length&&e<ticks[ticks.length-1].t)return;if(t.pip_size)dec=t.pip_size;lastTickAt=Date.now();ticks.push({t:e,q});if(ticks.length>15000)ticks=ticks.slice(-12000);
  $('px').textContent=sym+'  '+q.toFixed(dec);paperTick(q,e);analyseTick()}
@@ -184,9 +192,9 @@ function analyseTick(){const{d,key}=analyse();lastDec=d;if(Date.now()-lastUi>350
  if(placeTrade(d.dir,'auto',d))lastBarKey=key}
 // ---- rules / risk gate (every order, auto or manual, passes here)
 function calcStake(){let s=cfg.stake;const h=settled();if(cfg.stakeMode==='pct')s=bal()*cfg.pct/100;else if(cfg.stakeMode==='martingale'){let n=0;for(let i=h.length-1;i>=0&&h[i].profit<0;i--)n++;s=cfg.stake*Math.pow(cfg.martMult,n)}if(cfg.maxStake>0)s=Math.min(s,cfg.maxStake);return Math.round(s*100)/100}
-const bal=()=>mode==='paper'?paperBal:(liveBal??0),H=()=>hist.filter(t=>t.mode===mode),settled=()=>H().filter(t=>t.status!=='open'),today=()=>settled().filter(t=>new Date(t.t).toDateString()===new Date().toDateString());
+const bal=()=>mode==='paper'?paperBal:(liveBal??0),H=()=>hist.filter(t=>mode==='paper'?t.mode==='paper':(t.mode==='live'&&(!t.acct||t.acct===ACC))),settled=()=>H().filter(t=>t.status!=='open'),today=()=>settled().filter(t=>new Date(t.t).toDateString()===new Date().toDateString());
 function gate(dir,stake){const R=[],now=Date.now(),h=H(),td=today(),pnl=td.reduce((a,t)=>a+t.profit,0);
- if(halted)R.push('emergency stop active');if(unconf)R.push('unconfirmed order outstanding');if(busy)R.push('order in flight');if(!(stake>0))R.push('invalid stake');
+ if(halted)R.push('emergency stop active');if(switching)R.push('account switch in progress');if(symInfo[sym]&&symInfo[sym].open===false)R.push('market closed');if(unconf)R.push('unconfirmed order outstanding');if(busy)R.push('order in flight');if(!(stake>0))R.push('invalid stake');
  if(!WS.open||now-lastTickAt>cfg.staleMs)R.push('market data stale/offline');if(mode==='live'&&!auth)R.push('live mode needs an authenticated session');
  if(dir==='HIGHER'&&!cfg.allowH||dir==='LOWER'&&!cfg.allowL)R.push(dir+' disabled');
  if(cfg.maxOpen>0&&h.filter(t=>t.status==='open').length>=cfg.maxOpen)R.push('max open contracts');
@@ -209,7 +217,7 @@ function placeTrade(dir,src,d){const stake=calcStake(),why=gate(dir,stake);if(wh
   if(Date.now()-lastTickAt>cfg.staleMs){busy=false;return log('rejected: data went stale before buy','w')}
   if(p.ask_price>stake*1.02){busy=false;return log('rejected: ask price '+p.ask_price+' above stake','w')}
   WS.send({buy:p.id,price:p.ask_price,subscribe:1},b=>{busy=false;if(b.error){log('BUY rejected: '+b.error.message,'e');return}const x=b.buy;
-   hist.push({id:String(x.contract_id),t:Date.now(),mode:'live',sym,dir,stake:+x.buy_price,barrier:bar.str,dur:cfg.dur+cfg.durU,entry:null,exit:null,payout:+x.payout,profit:0,status:'open',conf});open[x.contract_id]=1;vib(30);log(`BOUGHT ${dir} #${x.contract_id} @${x.buy_price}`,'k');ui()},12000,true)},8000);
+   hist.push({id:String(x.contract_id),t:Date.now(),mode:'live',acct:ACC,sym,dir,stake:+x.buy_price,barrier:bar.str,dur:cfg.dur+cfg.durU,entry:null,exit:null,payout:+x.payout,profit:0,status:'open',conf});open[x.contract_id]=1;vib(30);WS.send({balance:1});log(`BOUGHT ${dir} #${x.contract_id} @${x.buy_price}`,'k');ui()},12000,true)},8000);
  if(!req){busy=false;log('not connected — order not sent','e');return false}return true}
 function onPOC(c){const t=hist.find(x=>x.id===String(c.contract_id));if(!t||t.status!=='open')return;const es=parseFloat(c.entry_spot??c.entry_tick);if(isFinite(es))t.entry=es;
  if(c.is_sold||c.status==='won'||c.status==='lost'){t.exit=parseFloat(c.exit_tick??c.sell_spot)||null;finish(t,+c.profit,c.profit>=0?'won':'lost');delete open[c.contract_id];if(c.id&&WS.open)WS.send({forget:c.id})}}
@@ -219,17 +227,17 @@ function paperOpen(dir,stake,bar,conf){const t={id:'P'+Date.now(),t:Date.now(),m
 function paperTick(q,e){for(const t of hist){if(t.mode!=='paper'||t.status!=='open'||t.sym!==sym)continue;
  if(t.entry==null){t.entry=q;t._e=e;t._b=q+(t._sign==='+'?t._off:-t._off);continue}
  const done=t._u==='t'?(++t._n>=t._d):(e>=t._e+t._d*{s:1,m:60,h:3600,d:86400}[t._u]);if(!done)continue;t.exit=q;const win=t.dir==='HIGHER'?q>t._b:q<t._b;paperBal+=win?t.stake*(1+t._pay/100):0;finish(t,win?t.stake*t._pay/100:-t.stake,win?'won':'lost',true)}}
-function finish(t,p,s,paper){vib(s==='won'?40:[80,40,80]);t.profit=Math.round(p*100)/100;t.status=s;log(`${s.toUpperCase()} ${t.dir} ${t.id} P/L ${t.profit}  entry ${t.entry} exit ${t.exit}`,s==='won'?'k':'w');LS('hle.hist',hist.filter(x=>x.status!=='open').slice(-400));ui()}
+function finish(t,p,s,paper){vib(s==='won'?40:[80,40,80]);t.profit=Math.round(p*100)/100;t.status=s;log(`${s.toUpperCase()} ${t.dir} ${t.id} P/L ${t.profit}  entry ${t.entry} exit ${t.exit}`,s==='won'?'k':'w');LS('hle.hist',hist.filter(x=>x.status!=='open').slice(-400));ui();if(!paper&&WS.open)WS.send({balance:1})}
 // ---- UI
 const f2=x=>(+x).toFixed(2);
-function ui(){typeof wake==='function'&&wake();const b=bal();$('bal').textContent=(mode==='paper'?'PAPER ':'LIVE ')+f2(b)+' '+cur;$('bal').className='chip mono '+(mode==='live'?'bad':'on');$('run').textContent=running?'Stop':'Start';$('estop').style.opacity=halted?.5:1;$('resume').hidden=!halted;$('ack').hidden=!unconf;renderHist();renderStats()}
+function ui(){typeof wake==='function'&&wake();const b=bal();acctUi();$('run').textContent=running?'Stop':'Start';$('estop').style.opacity=halted?.5:1;$('resume').hidden=!halted;$('ack').hidden=!unconf;renderHist();renderStats()}
 function renderAnalysis(d){$('dec').innerHTML=d.dir?`<span class="${d.dir==='HIGHER'?'up':'dn'}">${d.dir==='HIGHER'?'▲':'▼'} ${d.dir}</span> — ${d.ok?'<span class="up">ready</span>':'waiting'}`:'No signal';
  $('conf').textContent=d.rows.length?`conf ${d.conf}% · confirms ${d.confirms} · conflict ${d.conflict.toFixed(0)}%${d.ctx?` · ER ${d.ctx.er.toFixed(2)} (${d.ctx.reg||'—'}) · vol pctl ${d.ctx.vp}`:''}`:'';$('meter').style.width=d.conf+'%';$('meter').style.background=d.dir==='LOWER'?'var(--r)':d.dir==='HIGHER'?'var(--g)':'var(--a)';
  $('why').textContent=d.ok?'All configured conditions satisfied.':d.reasons.join(' · ');
  $('rows').innerHTML=d.rows.map(r=>`<tr><td>${r.n}</td><td class="${r.s>0?'up':'dn'}">${r.s>0?'+':''}${r.s.toFixed(2)}</td><td><span class="bar" style="width:${Math.abs(r.s)*40}px;background:var(${r.s>0?'--g':'--r'})"></span></td><td>${r.w}</td><td>${r.note}</td></tr>`).join('')}
-function renderHist(){$('t-hist').innerHTML='<table><tr><th>Time</th><th>Mode</th><th>Side</th><th>Stake</th><th>Barrier</th><th>Conf</th><th>P/L</th><th></th></tr>'+hist.slice(-80).reverse().map(t=>`<tr><td>${new Date(t.t).toLocaleTimeString()}</td><td>${t.mode}</td><td class="${t.dir==='HIGHER'?'up':'dn'}">${t.dir}</td><td>${f2(t.stake)}</td><td>${t.barrier}</td><td>${t.conf??'—'}</td><td class="${t.profit>0?'up':t.profit<0?'dn':''}">${t.status==='open'?'open':f2(t.profit)}</td><td>${t.status}</td></tr>`).join('')+'</table>'}
+function renderHist(){$('t-hist').innerHTML='<table><tr><th>Time</th><th>Mode</th><th>Side</th><th>Stake</th><th>Barrier</th><th>Conf</th><th>P/L</th><th></th></tr>'+hist.slice(-80).reverse().map(t=>`<tr><td>${new Date(t.t).toLocaleTimeString()}</td><td>${t.mode==='paper'?'sim':(t.acct||'live')}</td><td class="${t.dir==='HIGHER'?'up':'dn'}">${t.dir}</td><td>${f2(t.stake)}</td><td>${t.barrier}</td><td>${t.conf??'—'}</td><td class="${t.profit>0?'up':t.profit<0?'dn':''}">${t.status==='open'?'open':f2(t.profit)}</td><td>${t.status}</td></tr>`).join('')+'</table>'}
 function renderStats(){const s=settled(),w=s.filter(t=>t.profit>0).length,pl=s.reduce((a,t)=>a+t.profit,0),tp=today().reduce((a,t)=>a+t.profit,0);let c=0,mc=0;s.forEach(t=>{c=t.profit<0?c+1:0;mc=Math.max(mc,c)});
- $('t-stats').innerHTML=`<table><tr><td>Mode shown</td><td>${mode}</td></tr><tr><td>Settled trades</td><td>${s.length}</td></tr><tr><td>Win rate</td><td>${s.length?(w/s.length*100).toFixed(1)+'%':'—'}</td></tr><tr><td>Net P/L</td><td class="${pl>=0?'up':'dn'}">${f2(pl)}</td></tr><tr><td>Today P/L</td><td>${f2(tp)}</td></tr><tr><td>Longest losing streak</td><td>${mc}</td></tr><tr><td>Avg confidence at entry</td><td>${s.length?(s.reduce((a,t)=>a+(t.conf||0),0)/s.length).toFixed(0)+'%':'—'}</td></tr></table>`}
+ $('t-stats').innerHTML=`<table><tr><td>Showing</td><td>${mode==='paper'?'SIM':ACC}</td></tr><tr><td>Settled trades</td><td>${s.length}</td></tr><tr><td>Win rate</td><td>${s.length?(w/s.length*100).toFixed(1)+'%':'—'}</td></tr><tr><td>Net P/L</td><td class="${pl>=0?'up':'dn'}">${f2(pl)}</td></tr><tr><td>Today P/L</td><td>${f2(tp)}</td></tr><tr><td>Longest losing streak</td><td>${mc}</td></tr><tr><td>Avg confidence at entry</td><td>${s.length?(s.reduce((a,t)=>a+(t.conf||0),0)/s.length).toFixed(0)+'%':'—'}</td></tr></table>`}
 function buildCfg(){let h='';SCH.forEach(([g,fs])=>{h+=`<h3>${g}</h3>`+fs.map(([k,l,d,o])=>`<div class="row"><label>${l}</label>`+(typeof d==='boolean'?`<input type="checkbox" data-k="${k}" ${cfg[k]?'checked':''}>`:o?`<select data-k="${k}">${o.map(x=>`<option ${cfg[k]===x?'selected':''}>${x}</option>`).join('')}</select>`:`<input type="number" step="any" data-k="${k}" value="${cfg[k]}">`)+'</div>').join('')});
  h+='<h3>Indicators &amp; strategies</h3><table><tr><th>On</th><th>Tool</th><th>Wt</th><th>P1</th><th>P2</th></tr>'+Object.keys(E.IND).map(k=>{const I=cfg.ind[k],D=E.IND[k];return`<tr><td><input type="checkbox" data-i="${k}" data-f="on" ${I.on?'checked':''}></td><td title="${D.l.join(' / ')}">${D.n}</td>${['w','p1','p2'].map(f=>`<td><input type="number" step="any" style="width:54px" data-i="${k}" data-f="${f}" value="${I[f]}"></td>`).join('')}</tr>`}).join('')+'</table>';
  $('cfgCard').innerHTML=h}
@@ -245,19 +253,69 @@ $('pExp').onclick=()=>prompt('Copy this profile JSON:',JSON.stringify(cfg));
 $('pImp').onclick=()=>{try{const j=JSON.parse(prompt('Paste profile JSON:')),n=(prompt('Save as:')||'').trim();if(!n)return;P.list[n]=merge(j);useProf(n)}catch(e){log('import failed','e')}};
 $('pre').onchange=e=>{const n=e.target.value;if(!n)return;if(confirm(`Apply preset "${n}" to profile "${P.active}"? This overwrites those values.`)){const keep=cfg.ind;Object.assign(cfg,baseCfg(),PRE[n]);cfg.ind=keep;P.list[P.active]=cfg;saveP();buildCfg();log('preset applied: '+n,'k')}e.target.value=''};
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));['log','hist','stats'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t)});
-$('modeSeg').onclick=e=>{const v=e.target.dataset.v;if(!v||v===mode)return;if(v==='live'){if(!auth)return log('Live mode needs "Open authenticated session" first.','w');if(!confirm('LIVE mode places REAL trades on account '+ACC+'. Continue?'))return}mode=v;running=false;document.querySelectorAll('#modeSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));log('mode: '+v+' (auto-trading stopped — press Start to resume)','w');ui()};
 $('autoSeg').onclick=e=>{const v=e.target.dataset.v;if(!v)return;auto=v==='auto';document.querySelectorAll('#autoSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));log('trading mode: '+v,'i')};
 $('run').onclick=()=>{if(halted)return log('Emergency stop is active — press Resume first.','w');running=!running;lastBarKey=0;log(running?'AUTO started ('+mode+', '+(auto?'auto':'manual — signals only')+')':'stopped',running?'k':'w');ui()};
 $('estop').onclick=()=>{vib(250);halted=true;running=false;busy=false;log('EMERGENCY STOP — all new orders blocked. Contracts already bought keep being monitored (close them in Deriv if needed).','e');ui()};
 $('resume').onclick=()=>{halted=false;log('emergency stop cleared; auto-trading remains off','w');ui()};$('ack').onclick=()=>{unconf=false;log('unconfirmed-order lock acknowledged','w');ui()};
 $('mH').onclick=()=>placeTrade('HIGHER','manual',lastDec);$('mL').onclick=()=>placeTrade('LOWER','manual',lastDec);
-$('symGo').onclick=()=>{const s=$('sym').value.trim();if(!s)return;sym=s;LS('hle.sym',sym);log('market: '+sym,'k');startMarket()};
-$('login').onclick=async()=>{PAT=$('pat').value.trim();APP=$('app').value.trim();if(!PAT||!APP)return log('Enter token and App ID.','w');try{const d=await rest('/trading/v1/options/accounts','GET');accts=d.data||[];$('acc').innerHTML=accts.map(a=>{const id=a.account_id||a.id;return`<option value="${id}">${id} ${a.account_type||''} ${a.currency||''} ${a.balance!=null?f2(a.balance):''}</option>`}).join('');$('pat').value='';log(accts.length+' account(s) loaded','k')}catch(e){log('accounts: '+e.message,'e')}};
-$('open').onclick=()=>{ACC=$('acc').value;if(!ACC||!PAT)return log('Load accounts first.','w');const a=accts.find(x=>String(x.account_id||x.id)===ACC)||{};cur=a.currency||cur;liveBal=a.balance!=null?+a.balance:null;auth=true;WS.sub('bal',{balance:1,subscribe:1});WS.start(async()=>{const d=await rest(`/trading/v1/options/accounts/${ACC}/otp`,'POST');if(!d.data||!d.data.url)throw new Error('no WebSocket URL in OTP response');return d.data.url});log('opening authenticated session for '+ACC,'k')};
 async function rest(path,method){const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+PAT,'Deriv-App-ID':APP,'Content-Type':'application/json'}}),j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.errors&&j.errors[0]&&j.errors[0].message)||'HTTP '+r.status);return j}
+// ---- accounts: one-tap Sim / Demo / Real switching
+const aid=a=>String(a.account_id||a.id||''),kind=a=>(/demo|virtual/i.test(String(a.account_type||''))||/^VR/i.test(aid(a))||a.is_virtual===1||a.is_virtual===true)?'demo':'real';
+const kindOf=id=>{const a=accts.find(x=>aid(x)===id);return a?kind(a):'real'};
+async function rest(path,method){const r=await fetch(API+path,{method,headers:{Authorization:'Bearer '+PAT,'Deriv-App-ID':APP,'Content-Type':'application/json'}}),j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error((j.errors&&j.errors[0]&&j.errors[0].message)||'HTTP '+r.status);e.status=r.status;throw e}return j}
+async function loadAccts(){const d=await rest('/trading/v1/options/accounts','GET'),l=d.data||[];if(!l.length)throw new Error('No Options trading accounts found for this token.');accts=l;return l}
+function acctUi(){const k=mode==='paper'?'sim':kindOf(ACC),el=$('bal');el.textContent=switching?'switching…':(k==='sim'?'SIM':k.toUpperCase())+' '+f2(bal())+' '+cur;el.className='chip mono '+(k==='real'?'bad':k==='demo'?'on':'');document.body.dataset.acct=switching?'sim':k;
+ document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.toggle('on',x.dataset.v===k));renderAccts()}
+function renderAccts(){$('accs').innerHTML=accts.length?accts.map(a=>{const id=aid(a),k=kind(a),on=auth&&mode==='live'&&id===ACC,b=id===ACC&&liveBal!=null?liveBal:a.balance;return`<div class="ac ${k}${on?' on':''}" data-id="${id}"><span class="bd ${k}">${k==='demo'?'DEMO':'REAL'}</span><b class="mono">${id}</b><i>${a.account_type||''}</i><span class="sp"></span><span class="mono">${b!=null?f2(b):'—'} ${a.currency||''}</span>${on?'<em>ACTIVE</em>':'<u>Switch</u>'}</div>`}).join(''):'<div class="muted" style="margin-bottom:8px">No account connected. Trading runs in SIM (paper) until you connect.</div>';
+ $('logout').hidden=!accts.length;$('loginRows').hidden=!!accts.length;$('login').hidden=!!accts.length}
+function authFail(){log('Token rejected by Deriv — check the token scopes and App ID.','e');auth=false;mode='paper';switching=false;PAT='';accts=[];ACC='';LS('hle.tok',null);setSt('auth failed');ui();WS.start(async()=>PUB)}
+async function connect(){PAT=$('pat').value.trim()||PAT;APP=$('app').value.trim()||APP;if(!PAT||!APP)return log('Enter your token and App ID.','w');$('login').disabled=true;
+ try{await loadAccts();LS('hle.app',APP);LS('hle.tok',$('rem').checked?PAT:null);$('pat').value='';log(accts.length+' account(s) loaded','k');const last=LS('hle.acct'),d=accts.find(x=>aid(x)===last&&kind(x)==='demo')||accts.find(x=>kind(x)==='demo');
+  if(d)activate(aid(d));else{log('No demo account on this token — staying in SIM. Tap an account to switch.','w');ui()}}
+ catch(e){log('connect: '+e.message,'e');if(e.status===401||e.status===403)authFail()}$('login').disabled=false}
+function activate(id){const a=accts.find(x=>aid(x)===id);if(!a||switching)return;if(auth&&mode==='live'&&id===ACC&&WS.open)return;
+ if(busy||unconf)return log('Cannot switch accounts while an order is in flight or unconfirmed.','w');
+ if(kind(a)==='real'&&!confirm('Switch to your REAL account '+id+'?\nOrders placed from now on use REAL money.'))return;
+ const opn=hist.filter(t=>t.mode==='live'&&t.status==='open'&&t.acct===ACC&&ACC!==id).length;if(opn&&!confirm(opn+' open contract(s) on '+ACC+' keep running on Deriv but are not tracked here until you switch back. Continue?'))return;
+ running=false;ACC=id;mode='live';auth=true;cur=a.currency||cur;liveBal=a.balance!=null?+a.balance:null;switching=true;LS('hle.acct',id);WS.pend=new Map();
+ WS.sub('bal',{balance:1,subscribe:1});setSt('switching…');ui();log('Switching to '+kind(a).toUpperCase()+' account '+id+'…','i');
+ WS.start(async()=>{const d=await rest(`/trading/v1/options/accounts/${id}/otp`,'POST');if(!d.data||!d.data.url)throw new Error('no WebSocket URL in OTP response');return d.data.url});
+ setTimeout(()=>{if(switching&&ACC===id)log('Switch is taking longer than usual — still trying…','w')},8000)}
+function setTarget(v){if(v==='sim'){if(mode==='paper')return;mode='paper';running=false;log('SIM mode — paper trades only, no Deriv orders.','w');return ui()}
+ if(!accts.length){log('Connect your Deriv account first.','w');location.hash='account';return}
+ const a=accts.find(x=>aid(x)===ACC&&kind(x)===v)||accts.find(x=>kind(x)===v);if(!a){log('No '+v+' account on this token.','w');location.hash='account';return}
+ if(auth&&aid(a)===ACC&&WS.open){if(mode==='live')return;if(v==='real'&&!confirm('Trade with REAL money on '+ACC+'?'))return;mode='live';running=false;log('Now trading on '+v.toUpperCase()+' '+ACC,'k');return ui()}activate(aid(a))}
+$('modeSeg').onclick=e=>{const v=e.target.dataset.v;if(v)setTarget(v)};$('bal').onclick=()=>{location.hash='account'};
+$('accs').onclick=e=>{const c=e.target.closest('.ac');if(c)activate(c.dataset.id)};$('login').onclick=connect;
+$('logout').onclick=()=>{if(hist.some(t=>t.mode==='live'&&t.status==='open')&&!confirm('Open live contracts will stop being tracked here. Disconnect anyway?'))return;PAT='';auth=false;ACC='';accts=[];mode='paper';running=false;liveBal=null;switching=false;LS('hle.tok',null);WS.subs.delete('bal');WS.start(async()=>PUB);log('Disconnected — back to SIM on the public feed.','w');ui()};
+setInterval(async()=>{if(!PAT||document.hidden||!auth)return;try{await loadAccts();renderAccts()}catch(e){}},20000);
+// ---- markets: full Deriv catalog (Bear/Bull, Volatility, Jump, Crash/Boom, Step, Forex, Stocks, Crypto…) with search + favourites
+const symInfo={},esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function fallback(){const L=[],m=(symbol,name,mk,sub)=>L.push({symbol,name,mk,sub}),SI='Synthetic Indices';
+ [10,25,50,75,100].forEach(n=>m('R_'+n,'Volatility '+n+' Index',SI,'Volatility Indices'));[10,15,25,30,50,75,90,100,150,250].forEach(n=>m('1HZ'+n+'V','Volatility '+n+' (1s) Index',SI,'Volatility Indices (1s)'));
+ ['300N','500','600N','900','1000'].forEach(n=>{m('BOOM'+n,'Boom '+n.replace(/\D/g,'')+' Index',SI,'Crash/Boom Indices');m('CRASH'+n,'Crash '+n.replace(/\D/g,'')+' Index',SI,'Crash/Boom Indices')});
+ [10,25,50,75,100].forEach(n=>m('JD'+n,'Jump '+n+' Index',SI,'Jump Indices'));['','2','3','4','5'].forEach((x,i)=>m('stpRNG'+x,'Step Index '+(i+1)*100,SI,'Step Indices'));
+ m('RDBEAR','Bear Market Index',SI,'Daily Reset Indices');m('RDBULL','Bull Market Index',SI,'Daily Reset Indices');
+ ['EURUSD','GBPUSD','USDJPY','AUDUSD','USDCAD','USDCHF','NZDUSD'].forEach(p=>m('frx'+p,p.slice(0,3)+'/'+p.slice(3),'Forex','Major Pairs'));return L}
+let MK=fallback();
+function ingest(list){if(!Array.isArray(list)||list.length<5)return;const out=[];list.forEach(x=>{const symbol=x.symbol||x.underlying_symbol;if(!symbol)return;const pip=parseFloat(x.pip!=null?x.pip:x.pip_size),dec=pip>0&&pip<1?Math.round(-Math.log10(pip)):null,open=!(x.exchange_is_open===0||x.is_trading_suspended===1||x.is_trading_suspended===true);
+  symInfo[symbol]={dec,open};out.push({symbol,name:x.display_name||x.underlying_symbol_name||symbol,mk:x.market_display_name||x.market||'Other',sub:x.submarket_display_name||x.submarket||'',open})});
+ out.sort((a,b)=>a.mk.localeCompare(b.mk)||a.sub.localeCompare(b.sub)||a.name.localeCompare(b.name,undefined,{numeric:true}));MK=out;log(MK.length+' tradable markets loaded','k');updMk();if(!$('mkPanel').hidden)renderMk()}
+const favs=()=>LS('hle.fav')||[],mkOf=s=>MK.find(x=>x.symbol===s);
+function updMk(){const x=mkOf(sym);$('mkBtn').textContent=(x?x.name+' · '+sym:sym)+(symInfo[sym]&&symInfo[sym].open===false?'  (closed)':'')+'  ▾'}
+function renderMk(){const raw=$('mkSearch').value.trim(),q=raw.toLowerCase(),f=favs(),ok=x=>!q||(x.name+' '+x.symbol+' '+x.sub+' '+x.mk).toLowerCase().includes(q);
+ const row=x=>`<div class="mi${x.symbol===sym?' on':''}" data-s="${esc(x.symbol)}"><b data-f="${esc(x.symbol)}">${f.includes(x.symbol)?'★':'☆'}</b><span>${esc(x.name)}</span><i>${esc(x.symbol)}${x.open===false?' · closed':''}</i></div>`;
+ let h='';const F=MK.filter(x=>f.includes(x.symbol)&&ok(x));if(F.length)h+=`<details open><summary>★ Favourites (${F.length})</summary>${F.map(row).join('')}</details>`;
+ const g={},cur=(mkOf(sym)||{}).mk;MK.filter(ok).forEach(x=>{((g[x.mk]=g[x.mk]||{})[x.sub]=g[x.mk][x.sub]||[]).push(x)});
+ for(const mk in g){const n=Object.values(g[mk]).reduce((a,l)=>a+l.length,0);h+=`<details ${q||mk===cur?'open':''}><summary>${esc(mk)} (${n})</summary>`+Object.keys(g[mk]).map(sb=>(sb?`<div class="sg">${esc(sb)}</div>`:'')+g[mk][sb].map(row).join('')).join('')+'</details>'}
+ if(!h&&/^[\w.]{2,}$/.test(raw))h=`<div class="mi" data-s="${esc(raw)}"><span>Use “${esc(raw)}” as a custom symbol</span></div>`;$('mkList').innerHTML=h||'<div class="muted">No markets match.</div>'}
+function selectMarket(s){if(!s)return;sym=s;LS('hle.sym',sym);dec=(symInfo[s]&&symInfo[s].dec)||dec;$('mkPanel').hidden=true;updMk();log('market: '+s+(symInfo[s]&&symInfo[s].open===false?' (currently closed)':''),'k');startMarket()}
+function initMk(){updMk();$('mkBtn').onclick=()=>{const p=$('mkPanel');p.hidden=!p.hidden;if(!p.hidden){renderMk();$('mkSearch').focus()}};$('mkSearch').oninput=renderMk;
+ $('mkList').onclick=e=>{const f=e.target.dataset.f;if(f){const l=favs(),i=l.indexOf(f);i<0?l.push(f):l.splice(i,1);LS('hle.fav',l);return renderMk()}const r=e.target.closest('.mi');if(r)selectMarket(r.dataset.s)}}
 // ---- boot
-$('syms').innerHTML=SYMS.map(s=>`<option>${s}</option>`).join('');$('sym').value=sym;profUi();buildCfg();ui();renderAnalysis(E.decide([],[],cfg));
+initMk();profUi();buildCfg();ui();renderAnalysis(E.decide([],[],cfg));
 log('HL Engine ready. Paper mode on the public feed — no funds at risk. Any symbol can be typed in Market.','k');WS.sub('tick',{ticks:sym,subscribe:1});WS.start(async()=>PUB);
+if(LS('hle.app'))$('app').value=LS('hle.app');if(LS('hle.tok')){$('pat').value=LS('hle.tok');$('rem').checked=true;connect()}
 setInterval(()=>{if(WS.open&&Date.now()-lastTickAt>cfg.staleMs&&ticks.length)setSt('feed stale')},2000);
 </script>
 <script id="pwa">
