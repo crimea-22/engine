@@ -1,5 +1,5 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07090f"><meta name="color-scheme" content="dark"><meta name="description" content="Configurable Deriv Higher/Lower trading engine with paper mode"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HL Engine"><link id="mf" rel="manifest"><link id="icon" rel="icon" href="data:,"><link id="appleicon" rel="apple-touch-icon" href="data:,"><title>HL Engine — Deriv Higher/Lower Bot</title>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0e11"><meta name="color-scheme" content="dark"><meta name="description" content="Configurable Deriv Higher/Lower trading engine with paper mode"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HL Engine"><link id="mf" rel="manifest"><link id="icon" rel="icon" href="data:,"><link id="appleicon" rel="apple-touch-icon" href="data:,"><title>HL Engine — Deriv Higher/Lower Bot</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Chakra+Petch:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#07090f;--b:rgba(255,255,255,.09);--t:#e6ebf5;--m:#8a94a8;--g:#22e3a0;--r:#ff5d73;--a:#7c8cff;--y:#ffc857}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(1100px 600px at 15% -10%,#1b2a6a55,transparent),var(--bg);color:var(--t);font:13px/1.45 'Space Grotesk',system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
@@ -67,6 +67,71 @@ input,select{background:#080e1e}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:7px;background:var(--m)}.dot.live{background:var(--g);box-shadow:0 0 9px var(--g)}.dot.stale{background:var(--y)}.dot.offline{background:var(--r)}
 .tc{display:inline-block;padding:2px 9px;margin:2px 4px 2px 0;border-radius:99px;font-size:12px;border:1px solid var(--b);font-family:'JetBrains Mono',monospace}.tc.tw{color:var(--g);border-color:#2ee6a655}.tc.tl{color:var(--r);border-color:#ff5b7a55}.tc.to{color:var(--c);border-color:#22d3ee55}
 @media(max-width:999px){.tile .px{font-size:28px}td,th{font-size:13px}.chip{font-size:13px}}
+
+/* ===== v3 premium Binance-inspired theme — visual overrides only; no ids, classes or logic changed ===== */
+:root{--bg:#0b0e11;--s1:#161a1f;--s2:#1e2329;--s3:#2b3139;--b:#262c34;--t:#eaecef;--m:#848e9c;--g:#0ecb81;--r:#f6465d;--a:#fcd535;--c:#fcd535;--v:#f0b90b;--y:#fcd535;--glow:none;--navh:calc(67px + env(safe-area-inset-bottom));--tbh:76px;--fx:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--fd:'Chakra Petch','IBM Plex Sans',system-ui,sans-serif;--fm:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
+*{scrollbar-width:thin;scrollbar-color:var(--s3) transparent}::selection{background:#fcd53540}
+html{background:var(--bg)}
+body{font:14px/1.5 var(--fx);background:radial-gradient(760px 260px at 50% -90px,#fcd5350f,transparent),var(--bg);color:var(--t);padding-bottom:calc(var(--tbh) + env(safe-area-inset-bottom) + 16px)}
+.mono,input,select,td,th,.log,.num{font-family:var(--fm)}
+/* header */
+header{background:#0b0e11f2;border-bottom:1px solid var(--b);box-shadow:none}
+header b{font:700 18px/1 var(--fd);letter-spacing:.08em;background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--t);-webkit-text-fill-color:var(--t)}
+header b span{color:var(--a);-webkit-text-fill-color:var(--a)}
+.chip{background:var(--s2);border:1px solid var(--b);color:var(--m);font:500 12.5px/1.4 var(--fx);padding:4px 10px}
+.chip.on{color:var(--g);border-color:#0ecb8166;background:#0ecb8114}.chip.bad{color:var(--r);border-color:#f6465d66}
+#bal,#px{font-family:var(--fm);font-variant-numeric:tabular-nums}
+/* surfaces */
+.card{background:var(--s1);border:1px solid var(--b);border-radius:12px;box-shadow:none;backdrop-filter:none;padding:14px}
+h3{font:600 13px/1.3 var(--fd);letter-spacing:.02em;text-transform:none;color:var(--t);opacity:1;margin:0 0 10px}
+.tile{background:var(--bg);border:1px solid var(--b);border-radius:10px}
+.tile small{font:500 11.5px/1.3 var(--fx);letter-spacing:0;text-transform:none;color:var(--m)}
+.tile .v{font-family:var(--fm);font-size:17px;font-weight:600}.tile .px{font-size:28px;letter-spacing:0}
+.big{font:700 20px/1.25 var(--fd)}
+.sg{letter-spacing:.04em}
+/* controls */
+button{font-family:var(--fd);font-weight:600;font-size:13px}
+input,select,button{background:var(--s2);color:var(--t);border:1px solid var(--s3);border-radius:8px}
+input,select{background:var(--s2)}input[type=checkbox]{accent-color:var(--a)}
+input:focus,select:focus{outline:0;border-color:var(--a);box-shadow:0 0 0 1px var(--a)}
+button:hover{border-color:#474d57}
+button:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+.btn{font-family:var(--fd);letter-spacing:.02em}
+.btn.go{background:var(--a);color:#181a20;border-color:var(--a);box-shadow:none}
+.btn.go:hover{border-color:var(--a);filter:brightness(1.07)}
+.btn.bad{background:#f6465d1f;color:var(--r);border-color:#f6465d80;box-shadow:none}
+.seg{background:var(--s2);border-radius:8px}.seg button{background:transparent;color:var(--m)}
+.seg .on{background:var(--a);color:#181a20;border-color:var(--a)}
+.seg [data-v=demo].on{background:var(--g);border-color:var(--g);color:#0b0e11}
+.seg [data-v=real].on{background:var(--r);border-color:var(--r);color:#fff}
+.tabs button{font:600 13px var(--fd)}
+.meter{height:6px;background:var(--s3)}
+.cf{background:var(--s2)}.cf .bu{background:linear-gradient(90deg,#0a8a5c,var(--g))}.cf .be{background:linear-gradient(270deg,#b8283d,var(--r))}
+.rd.ready{text-shadow:none}.dot.live{box-shadow:0 0 6px #0ecb8199}
+.tc{background:var(--s2);font-family:var(--fm)}.tc.tw{color:var(--g);border-color:#0ecb8155}.tc.tl{color:var(--r);border-color:#f6465d55}.tc.to{color:var(--a);border-color:#fcd53555}
+.ac{background:var(--bg);border-radius:10px}.ac.on{border-color:var(--a);background:#fcd5350f}.ac.real.on{border-color:var(--r);background:#f6465d14}.ac.demo.on{border-color:var(--g);background:#0ecb8114}
+.bd.demo{background:#0ecb8122}.bd.real{background:#f6465d22}
+.mi:hover,.mi.on{background:#fcd5351a}
+.log{background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:6px 8px}
+#chart{background:var(--bg);border-radius:8px}
+/* fixed Higher / Lower bar (the original buttons #mH / #mL) */
+#tradeBar{position:fixed;left:0;right:0;bottom:0;z-index:8;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0;height:calc(var(--tbh) + env(safe-area-inset-bottom));padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--bg);border-top:1px solid var(--b);box-shadow:0 -10px 24px #0b0e11cc}
+#tradeBar button{min-height:0;height:100%;padding:0 8px;border:0;border-radius:10px;font:700 17px/1 var(--fd);letter-spacing:.04em;color:#0b0e11;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:filter .12s,transform .12s}
+#tradeBar button.up{background:linear-gradient(180deg,#27d99a,var(--g));box-shadow:inset 0 1px 0 #ffffff40,0 4px 14px #0ecb8133}
+#tradeBar button.dn{background:linear-gradient(180deg,#ff6277,var(--r));box-shadow:inset 0 1px 0 #ffffff33,0 4px 14px #f6465d33}
+#tradeBar button:hover{filter:brightness(1.06)}
+#tradeBar button:active{transform:scale(.97);filter:brightness(.9)}
+#tradeBar button:disabled{opacity:.4;filter:grayscale(.4)}
+@media(min-width:1000px){#tradeBar{grid-template-columns:repeat(2,minmax(0,340px));justify-content:center}}
+@media(max-width:999px){
+ body{padding-bottom:calc(var(--tbh) + var(--navh) + 16px)}
+ #tradeBar{bottom:var(--navh);height:var(--tbh);padding-bottom:10px}
+ #nav{height:var(--navh);background:var(--bg);backdrop-filter:none;border-top:1px solid var(--b)}
+ #nav button{position:relative;background:none;color:var(--m);border:0;font-family:var(--fx);font-weight:500;border-radius:10px}
+ #nav button.on{background:none;color:var(--a)}
+ #nav button.on::before{content:"";position:absolute;top:-6px;left:28%;right:28%;height:2px;background:var(--a);border-radius:0 0 2px 2px}
+}
+@media(max-width:999px) and (max-height:480px){:root{--tbh:62px}#tradeBar button{font-size:15px}}
 </style></head><body data-pane="trade">
 <header><div class="h1"><b>HL<span>ENGINE</span></b><span id="st" class="chip">offline</span><button id="bal" type="button" class="chip mono" title="Open accounts">—</button><span id="px" class="chip mono">—</span><span class="sp"></span><button id="inst" class="chip" hidden>⤓ Install</button></div><div class="h2">
 <div class="seg" id="modeSeg" title="Sim = paper trades · Demo = Deriv virtual account · Real = real money"><button data-v="sim" class="on">Sim</button><button data-v="demo">Demo</button><button data-v="real">Real</button></div>
@@ -82,7 +147,7 @@ input,select{background:#080e1e}
 <div class="muted">Connect opens your Demo account first. Tap any account to switch — Real asks for confirmation. The token is kept in memory unless you tick Remember (then it is stored in this browser only).</div></div>
 <div class="card" data-pane="trade"><h3>Market</h3><button id="mkBtn" type="button" class="mk">…</button>
 <div id="mkPanel" hidden><input id="mkSearch" placeholder="Search: bear, bull, vol 100, crash, EURUSD…" autocomplete="off" style="width:100%"><div id="mkList"></div></div></div>
-<div class="card" data-pane="trade"><h3>Manual trade</h3><div class="hl"><button id="mH" class="up btn">▲ Higher</button><button id="mL" class="dn btn">▼ Lower</button></div>
+<div class="card" data-pane="trade"><h3>Manual trade</h3>
 <div style="color:var(--m);font-size:11px;margin-top:6px">Manual orders still obey every risk rule in the active profile.</div><div class="row"><button id="ack" hidden>Acknowledge unconfirmed order</button><button id="resume" hidden>Resume after emergency stop</button></div></div>
 </section>
 <section>
@@ -103,6 +168,7 @@ input,select{background:#080e1e}
 <div class="card" id="cfgCard" data-pane="settings"></div>
 </section></main>
 
+<div class="hl" id="tradeBar" role="group" aria-label="Manual trade"><button id="mH" class="up btn">▲ Higher</button><button id="mL" class="dn btn">▼ Lower</button></div>
 <nav id="nav" aria-label="Sections"><button data-p="trade" class=on><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-9M15 7h5v5"/></svg>Trade</button><button data-p="activity"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</button><button data-p="account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button><button data-p="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button></nav>
 <script id="engine">
 const clamp=(x,a=-1,b=1)=>Math.max(a,Math.min(b,x));
